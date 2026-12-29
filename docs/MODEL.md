@@ -8,10 +8,14 @@
 |---|---|---|
 | Between the mouths | 1,036 m | S 1, 2 |
 | Height of the mouths | 55 m | S 3 |
-| Rock above the tunnel at the ridge | about 175 m | S 2 |
-| Way round at tunnel height | comes out near 2,200 m, as in 3 | S 3 |
+| Rock above the tunnel at the ridge | 167 m in the terrain | about 175 m where the crews met, in S 2 |
+| Way round at tunnel height | about 2,440 m in right angles | S 3 gives 2,200 m at most, not in right angles |
 | Bad ground, north side | from about 260 to 404 m | S: the north heading left its line at 243.5 m (2) or 273 m (1), and turned back near 400 m (2). Its width is E |
-| Shape of the hill | a smooth dome with ravines | E, not a terrain survey |
+| Shape of the hill | Copernicus DEM GLO-30, posts 30 m apart | S 5. It measures the top of trees and buildings |
+| Where the mouths are | two OpenStreetMap points, 1,020 m apart | S 6. The other 16 m is shared between the ends |
+| Ground at the mouths | cut down from 63 and 59 m to 55 m, within about 60 m | E |
+
+If the terrain cannot be loaded, Samos falls back to a smooth modelled dome, and the page says so.
 
 Other names grow mountains with lengths of 760 to 1,300 m (G).
 
@@ -66,3 +70,5 @@ Eupalinos bent both headings to widen the catch by 17 m. In the game one crew cu
 2. C. Zambas, [More light in the tunnel of Eupalinos](https://publications.dainst.org/journals/am/article/view/4902/8679), *Athenische Mitteilungen*.
 3. T. M. Apostol, [The Tunnel of Samos](https://calteches.library.caltech.edu/689/2/Samos.pdf), *Engineering & Science* 67:1 (2004).
 4. [The Tunnel of Eupalinos](https://amerisurv.com/2009/04/11/the-tunnel-of-eupalinos/), *The American Surveyor*, for Kastenbein's survey.
+5. Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Fetched by `scripts/terrain.mjs`.
+6. OpenStreetMap contributors, nodes 915625081 and 275565117, ODbL.
