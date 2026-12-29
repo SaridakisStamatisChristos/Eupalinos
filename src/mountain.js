@@ -1,11 +1,29 @@
 /**
  * The mountain. x runs along the true line from the north mouth (0) to the south mouth (L), y is metres east of it,
- * heights are metres above the sea. "Samos" is shaped from published figures for Mount Kastro; it is not a survey of it.
- * Any other name grows a mountain of its own.
+ * heights are metres above the sea. "Samos" is the real Mount Kastro once `useGround` has been given its terrain, and a
+ * hill shaped from published figures until then. Any other name grows a mountain of its own.
  */
 import { stream } from './rng.js';
 
 export const SAMOS = 'Samos';
+
+let ground = null;
+/** The real terrain, cut and turned by scripts/terrain.mjs. Returns whether it was fit to use. */
+export function useGround(data) {
+  const ok = data && data.cols > 3 && data.rows > 3 && data.step > 0 && Array.isArray(data.heights)
+    && data.heights.length === data.cols * data.rows && data.heights.every(Number.isFinite);
+  ground = ok ? data : null;
+  return !!ok;
+}
+/** Smooth height between the posts (Catmull-Rom), held level beyond the edge. */
+function sample({ step, x0, y0, cols, rows, heights }, x, y) {
+  const u = Math.min(cols - 1, Math.max(0, (x - x0) / step)), v = Math.min(rows - 1, Math.max(0, (y - y0) / step));
+  const i = Math.min(cols - 2, Math.floor(u)), j = Math.min(rows - 2, Math.floor(v));
+  const post = (a, b) => heights[Math.min(rows - 1, Math.max(0, b)) * cols + Math.min(cols - 1, Math.max(0, a))];
+  const curve = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  const row = (b) => curve(post(i - 1, b), post(i, b), post(i + 1, b), post(i + 2, b), u - i);
+  return curve(row(j - 1), row(j), row(j + 1), row(j + 2), v - j) / 10;
+}
 
 function lattice(seed) {
   const r = stream(seed, 'lattice');
@@ -52,7 +70,11 @@ export function makeMountain(given) {
     return foot + rise * dome + 9 * n1(x / 190, y / 190) + 3.5 * n3(x / 65, y / 65) - 22 * flank * (0.35 - Math.min(0.35, gully)) / 0.35;
   };
   const dn = z0 - raw(0, 0), ds = z0 - raw(L, 0);
-  const height = (x, y) => {
+  const land = real ? ground : null;
+  // the mouths are cut into the slope: bring the ground there down to the known height, and leave the rest alone
+  const cutN = land ? z0 - sample(land, 0, 0) : 0, cutS = land ? z0 - sample(land, L, 0) : 0;
+  const near = (x, y) => Math.exp(-(x * x + y * y) / 3600);
+  const height = land ? (x, y) => sample(land, x, y) + cutN * near(x, y) + cutS * near(x - L, y) : (x, y) => {
     const t = Math.min(1, Math.max(0, x / L));
     return raw(x, y) + dn + (ds - dn) * t;
   };
@@ -68,7 +90,7 @@ export function makeMountain(given) {
       mud.push({ x: L * (side ? h.between(0.14, 0.4) : h.between(0.6, 0.86)), y: h.normal() * 7, a: h.between(22, 60), b: h.between(8, 15) });
     }
   }
-  return { name, real, L, z0, grid, height, mud, ear: real ? 12 : Math.round(r.between(9, 15)), top: { x: cx, y: cy } };
+  return { name, real, terrain: !!land, L, z0, grid, height, mud, ear: real ? 12 : Math.round(r.between(9, 15)), top: { x: cx, y: cy } };
 }
 
 export const inMud = (mountain, x, y) =>

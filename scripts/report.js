@@ -1,8 +1,10 @@
 /** What the model says about the two methods. `npm run report` */
+import { loaded } from './ground.js';
 import { SAMOS, fewestPoles, makeMountain } from '../src/mountain.js';
 import { PILLARS, POLES, defaultPlan, problems, route, surveyDays } from '../src/survey.js';
 import { odds } from '../src/odds.js';
 
+console.log(loaded ? 'Samos: real terrain' : 'Samos: modelled hill (run `npm run terrain` for the real one)');
 const pct = (v) => `${Math.round(v * 100)}%`.padStart(4);
 for (const name of process.argv.length > 2 ? process.argv.slice(2) : [SAMOS, 'Pelion', 'Ithaca']) {
   const m = makeMountain(name);

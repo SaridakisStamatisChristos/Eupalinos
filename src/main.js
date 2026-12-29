@@ -1,4 +1,4 @@
-import { SAMOS, cleanName, fewestPoles, makeMountain } from './mountain.js';
+import { SAMOS, cleanName, fewestPoles, makeMountain, useGround } from './mountain.js';
 import { DAYS, LEVELS, PILLARS, POLES, defaultPlan, notes, problems, route, survey, surveyDays } from './survey.js';
 import { FLOOR, LETTER, MAX_DOWN, MAX_UP, NET, PATIENCE, clock, dug, hook, obey, startDig } from './dig.js';
 import { Cloud, odds } from './odds.js';
@@ -72,7 +72,7 @@ function showSurvey(keep = true) {
     <h2>Two mouths, one mountain, and no way to see through it</h2>
     <p>${m.real ? 'Samos, around 550 BC. The spring is north of the mountain and the city south of it.' : `This is ${esc(S.name)}, a mountain grown from its name.`} Two crews will dig ${m.L.toLocaleString('en')} m between them, from both sides at once. First you have to tell each crew which way to face, and at what height.</p>
     <form class="name" id="nameForm"><label class="sr" for="name">Mountain</label><input id="name" maxlength="40" value="${esc(S.name)}" autocomplete="off" spellcheck="false"><button>Go to this mountain</button></form>
-    <p class="soft">Samos is the real one, shaped from published figures. Any other name grows its own.</p>
+    <p class="soft">${m.real ? (m.terrain ? 'This is the real Mount Kastro.' : 'This is a hill shaped from published figures for Mount Kastro.') : 'Samos is the real one.'} Any other name grows its own.</p>
 
     <h3>Carry the direction across</h3>
     ${choice('way', { over: 'Over the top', round: 'Round the side' }, p.way)}
@@ -358,7 +358,8 @@ async function finish(atOnce = false) {
 function about() {
   return `<details id="about"><summary>What is known, and what is made up</summary>
     <p>The tunnel is real: 1,036 m long, dug from both ends in the 6th century BC, and still open to visitors on Samos. The two headings meet with a step of about 60 cm in the floor. Nobody wrote down how the line was set out. Over the top and round the side are the two main answers.</p>
-    <p>The lengths, levels, letters on the wall (every ${LETTER} m), earshot and Eupalinos' precautions come from published studies. The shape of the hill is modelled on them, not surveyed. How badly a man aims a pole or cuts a right angle is my estimate, as are the days, the 120-day limit and the 16 years. <a href="https://github.com/SaridakisStamatisChristos/Eupalinos/blob/main/docs/MODEL.md">Every number and its source</a>.</p>
+    <p>The lengths, levels, letters on the wall (every ${LETTER} m), earshot and Eupalinos' precautions come from published studies. ${S.mountain.terrain || !S.mountain.real ? 'On Samos the hill itself is real, from satellite measurements 30 m apart.' : 'The real terrain could not be loaded, so this hill is only modelled.'} How badly a man aims a pole or cuts a right angle is my estimate, as are the days, the 120-day limit and the 16 years. <a href="https://github.com/SaridakisStamatisChristos/Eupalinos/blob/main/docs/MODEL.md">Every number and its source</a>.</p>
+    <p class="soft">Terrain: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Tunnel mouths: © OpenStreetMap contributors.</p>
   </details>`;
 }
 
@@ -374,7 +375,11 @@ function open() {
   openDig(g.orders, g.ended);
 }
 let sized = 0;
-new ResizeObserver(() => { cancelAnimationFrame(sized); sized = requestAnimationFrame(() => { scene.draw(); tablet.draw(); if (S.phase === 'reveal') S.paint?.(); }); }).observe($('#stage'));
+new ResizeObserver(() => { cancelAnimationFrame(sized); sized = requestAnimationFrame(() => { if (!S.mountain) return; scene.draw(); tablet.draw(); if (S.phase === 'reveal') S.paint?.(); }); }).observe($('#stage'));
 addEventListener('hashchange', () => { if (!S.busy) open(); });
 document.fonts?.ready.then(() => { scene.draw(); tablet.draw(); });
+try {
+  const res = await fetch('data/kastro.json');
+  if (res.ok) useGround(await res.json());
+} catch { /* without the terrain, Samos falls back to the modelled hill and says so */ }
 open();
