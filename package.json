@@ -5,10 +5,16 @@
   "type": "module",
   "description": "Survey a mountain with ancient tools, dig a tunnel from both sides, and find out whether the two halves meet.",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test tests/*.test.js",
     "report": "node scripts/report.js",
-    "start": "python3 -m http.server 8080"
+    "start": "python3 -m http.server 8080",
+    "terrain": "node scripts/terrain.mjs"
+  },
+  "devDependencies": {
+    "geotiff": "^3.0.5"
   }
 }
