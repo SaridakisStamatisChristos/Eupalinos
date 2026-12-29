@@ -39,3 +39,5 @@ for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
 writeFileSync('data/kastro.json', JSON.stringify({ source: `${TILE}, decimetres`, step, x0, y0, cols, rows, heights }));
 const at = (x, y) => heights[Math.round((y - y0) / step) * cols + Math.round((x - x0) / step)] / 10;
 console.log(`mouths ${apart.toFixed(1)} m apart on the map, heading ${((Math.atan2(ue, un) * 180) / Math.PI).toFixed(1)}°; ground ${at(0, 0)} m and ${at(L, 0)} m`);
+console.log('along the line, every 60 m from the north mouth:', Array.from({ length: 19 }, (_, i) => Math.round(at(Math.min(L, i * 60), 0))).join(' '));
+for (const y of [-900, -750, -600, -450, -300, -150, 150, 300, 450, 600, 750, 900]) console.log(`${Math.abs(y)} m ${y < 0 ? 'west' : 'east'}:`.padEnd(12), Array.from({ length: 14 }, (_, i) => String(Math.round(at(-240 + i * 120, y))).padStart(4)).join(''));

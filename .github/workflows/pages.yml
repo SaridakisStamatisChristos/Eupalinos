@@ -30,11 +30,6 @@ jobs:
           path: .cache
           key: terrain-${{ hashFiles('scripts/terrain.mjs') }}
       - run: npm run terrain
-      - uses: actions/upload-artifact@v7
-        with:
-          name: kastro
-          path: data/kastro.json
-          retention-days: 3
       - run: npm test
       - run: npm run report
       - name: Gather the site
