@@ -1,6 +1,6 @@
 /** What the model says about the two methods. `npm run report` */
 import { loaded } from './ground.js';
-import { SAMOS, fewestPoles, makeMountain } from '../src/mountain.js';
+import { SAMOS, fewestPoles, makeMountain, sees } from '../src/mountain.js';
 import { PILLARS, POLES, defaultPlan, problems, route, surveyDays } from '../src/survey.js';
 import { odds } from '../src/odds.js';
 
@@ -11,6 +11,12 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : [SAMOS, 'Pe
   const crest = Math.round(Math.max(...Array.from({ length: 200 }, (_, i) => m.height((i * m.L) / 200, 0))));
   console.log(`\n${name}: ${m.L} m between mouths at ${m.z0} m, the line crosses the ridge at ${crest} m`);
   for (const k of Object.keys(PILLARS)) { const r = route(m, k); console.log(`  round the side, ${k}: ${Math.round(r.length)} m, ${r.corners} corners`); }
+  // could one station on the ridge see a mark at each mouth, and how tall would tower and marks have to be?
+  const one = (mark) => {
+    for (let up = 1; up <= 40; up += 0.5) for (let x = 20; x < m.L; x += 4) if (sees(m, 0, x, mark, up) && sees(m, x, m.L, up, mark)) return `${up} m at ${x} m`;
+    return 'none up to 40 m';
+  };
+  console.log(`  one tower in sight of both mouths: ${[2, 5, 12].map((k) => `with ${k} m marks, ${one(k)}`).join('; ')}`);
   console.log('  plan                              days   straight  hook  listen   sideways  up/down (RMS)');
   const base = defaultPlan(m);
   const row = (label, p) => {

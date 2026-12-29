@@ -2,7 +2,7 @@
 import { css, fit, gestures } from './canvas.js';
 import { POLES, route } from './survey.js';
 
-const NX = 96, NY = 74, SIDE = 640, END = 250;
+const NX = 96, NY = 84, END = 250;
 
 export class Scene {
   constructor(canvas) {
@@ -24,8 +24,9 @@ export class Scene {
   load(mountain) {
     this.m = mountain; this.world = null; this.plan = null;
     const { L, height } = mountain;
+    [this.west, this.wide] = mountain.terrain ? [-900, 1420] : [-760, 1400];
     this.xs = Float64Array.from({ length: NX + 1 }, (_, i) => -END + ((L + 2 * END) * i) / NX);
-    this.ys = Float64Array.from({ length: NY + 1 }, (_, j) => -SIDE + (2 * SIDE * j) / NY);
+    this.ys = Float64Array.from({ length: NY + 1 }, (_, j) => this.west + (this.wide * j) / NY);
     this.z = new Float64Array((NX + 1) * (NY + 1));
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) this.z[j * (NX + 1) + i] = height(this.xs[i], this.ys[j]);
     this.low = Math.min(...this.z) - 25;
@@ -78,15 +79,15 @@ export class Scene {
   }
   cell(x, y) {
     const i = Math.min(NX - 1, Math.max(0, Math.floor(((x + END) / (this.m.L + 2 * END)) * NX)));
-    const j = Math.min(NY - 1, Math.max(0, Math.floor(((y + SIDE) / (2 * SIDE)) * NY)));
+    const j = Math.min(NY - 1, Math.max(0, Math.floor(((y - this.west) / this.wide) * NY)));
     return j * NX + i;
   }
 
   project(w, h) {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    const L = this.m.L, far = 3200, size = Math.min(w / (L + 1.7 * END), h / 640) * this.near;
+    const L = this.m.L, my = (this.west + this.wide / 2) * 0.6, far = 3200, size = Math.min(w / (L + 1.7 * END), h / 640) * this.near;
     return (x, y, z) => {
-      const X = x - L / 2, Z = z - this.m.z0 - 45, sx = X * cy - y * sy, depth = X * sy + y * cy;
+      const X = x - L / 2, Y = y - my, Z = z - this.m.z0 - 45, sx = X * cy - Y * sy, depth = X * sy + Y * cy;
       const k = (size * far) / (far + depth * cp - Z * sp);
       return [w / 2 + sx * k, h * 0.54 - (Z * cp + depth * sp) * k];
     };
